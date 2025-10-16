@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>20 GB Internet Bonus – Refer and Earn</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:linear-gradient(135deg,#111827,#1f2937);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:18px;max-width:480px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.45);backdrop-filter:blur(6px);text-align:center}
+.card img{display:block;margin:16px auto;max-width:100%;height:auto;border-radius:10px}
+.card h1{font-size:20px;margin:6px 0}
+.card p{color:#cbd5e1;margin-bottom:14px}
+button{background:#4f46e5;color:#fff;border:none;border-radius:12px;padding:10px 14px;margin:6px 4px;cursor:pointer;font-weight:600;transition:background .2s}
+button:hover{background:#6366f1}
+input[type="tel"]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.2);color:#fff;margin-bottom:12px;text-align:center}
+.note{font-size:13px;color:#94a3b8}
+.loader{height:8px;width:100%;background:rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;margin:14px 0}
+.progress{height:8px;width:0;background:#10b981;border-radius:10px;transition:width .3s ease}
+.share-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.share-buttons button:nth-child(1){background:#22c55e}
+.share-buttons button:nth-child(2){background:#3b82f6}
+
+/* comment UI */
+.comment-box{margin-top:20px;text-align:left}
+.comment-box textarea{width:100%;border-radius:12px;padding:10px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.06);resize:none;min-height:80px}
+.comment-actions{display:flex;gap:8px;margin-top:10px}
+.btn-post{background:#06b6d4} .btn-post:hover{background:#0891b2}
+.btn-redirect{background:#f97316} .btn-redirect:hover{background:#ea580c}
+.comment-card{margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);max-height:320px;overflow:auto;box-shadow:0 6px 14px rgba(0,0,0,0.35)}
+.comments{display:flex;flex-direction:column;gap:12px;padding:6px}
+.comment{display:flex;align-items:flex-start;gap:10px}
+.avatar{flex:0 0 44px;position:relative}
+.avatar img{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block}
+.online-dot{position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;background:#10b981;border:2px solid #0f1724}
+.bubble{background:#f8f9fa;color:#111827;padding:10px 12px;border-radius:14px;max-width:85%;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+.meta{font-weight:600;color:#374151;margin-bottom:4px}
+.text{font-size:14px;line-height:1.35;color:#374151}
+.sub{margin-top:6px;font-size:12px;color:#6b7280;display:flex;gap:10px}
+.sub .action{cursor:pointer}
+#collectBtn{background:#16a34a;width:100%;margin-top:14px;border-radius:12px;padding:12px 16px;border:none;color:#fff;cursor:pointer}
+@media(max-width:480px){.card{padding:16px}}
+</style>
+</head>
+<body>
+  <div class="card" id="app">
+    <img src="https://i.postimg.cc/Qd5Q0ZZG/Red-and-White-Illustrative-Digital-Marketing-Revolution-Presentation-2.jpg" alt="Banner">
+    <h1>🎁 রেফার করে আয় করুন!</h1>
+    <p>২০ টি সফল রেফারের জন্য <b>20 GB Internet Bonus</b> পান।</p>
+    <button id="startBtn">চালু করুন</button>
+  </div>
+
+  <!-- Firebase SDKs (optional - রাখা আছে যদি তুমি DB ব্যবহার করো) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+/* =========== Optional Firebase config =========== 
+   তুমি চাইলে নিচের বিভাগটি রেখে দিতে পারো — না চাওলে ফাঁকা রেখেও চলবে
+*/
+const firebaseConfig = {
+  apiKey: "AIzaSyD8nUCTYqAlklPcoj_Tq33xUPW-jkzBDog",
+  authDomain: "wapp-54407.firebaseapp.com",
+  databaseURL: "https://wapp-54407-default-rtdb.firebaseio.com",
+  projectId: "wapp-54407",
+  storageBucket: "wapp-54407.firebasestorage.app",
+  messagingSenderId: "444560222337",
+  appId: "1:444560222337:web:e7edf8ff364228e77b4580",
+  measurementId: "G-PDN38L3R2Z"
+};
+try{firebase.initializeApp(firebaseConfig);}catch(e){}
+const db = (firebase && firebase.database) ? firebase.database() : null;
+/* ================================================ */
+
+const app = document.getElementById('app');
+document.getElementById('startBtn').addEventListener('click', startProcess);
+
+const shareCooldownMs = 5000;
+let lastShareAt = 0;
+
+function startProcess(){
+  app.innerHTML = `
+    <div class="banner">
+      <video autoplay muted loop playsinline style="width:100%;border-radius:12px">
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+      </video>
+    </div>
+    <h2>⏳ যাচাই করা হচ্ছে...</h2>
+    <div class="loader"><div class="progress" id="progress"></div></div>
+    <p class="status" id="status">আমরা আপনার যোগ্যতা যাচাই করছি...</p>
+  `;
+  const bar = document.getElementById('progress');
+  const status = document.getElementById('status');
+  let p = 0;
+  const t = setInterval(()=>{
+    p += 6; bar.style.width = Math.min(p,100) + '%';
+    if(p >= 100){ clearInterval(t); status.innerText = '✅ যাচাই সম্পন্ন হয়েছে!'; setTimeout(askPhone, 600); }
+  }, 120);
+}
+
+function askPhone(){
+  app.innerHTML = `
+    <img src="https://i.postimg.cc/hPRVyPcS/Red-and-White-Illustrative-Digital-Marketing-Revolution-Presentation-1.jpg" alt="Banner">
+    <h2>📱 আপনার ফোন নাম্বার লিখুন</h2>
+    <input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11">
+    <button id="sendPhone">পাঠান</button>
+    <p class="note">ফোন নাম্বারটি আমরা এমবি পাঠানোর জন্য ব্যবহার করব।</p>
+  `;
+  document.getElementById('sendPhone').addEventListener('click', verifyPhone);
+}
+
+function verifyPhone(){
+  const phone = (document.getElementById('phone').value||'').trim();
+  if(!/^01[0-9]{9}$/.test(phone)){ alert('দয়া করে সঠিক বাংলাদেশি নাম্বার (11 অঙ্ক) লিখুন'); return; }
+  showWin(phone);
+}
+
+/* ========= Main screen (share + comments) ========= */
+function showWin(phone){
+  app.innerHTML = `
+    <img src="https://i.postimg.cc/MGgnndGX/Red-and-White-Illustrative-Digital-Marketing-Revolution-Presentation.jpg" alt="Banner">
+    <h2>🎉 অভিনন্দন!</h2>
+    <p>আপনার নাম্বারটি 20 GB Internet Bonus এর জন্য সিলেক্ট হয়েছে। নিচের বাটনে ক্লিক করে ২০ জন বন্ধু কে শেয়ার করুন।</p>
+
+    <div class="loader"><div class="progress" id="shareBar"></div></div>
+    <p id="shareText">০/২০ জন শেয়ার সম্পন্ন হয়েছে</p>
+
+    <div class="share-buttons">
+      <button id="whatsappBtn">WhatsApp দিয়ে শেয়ার করুন</button>
+      <button id="messengerBtn">Facebook এ শেয়ার করুন</button>
+    </div>
+
+    <div class="comment-box">
+      <h3>💬 Comment Section</h3>
+      <textarea id="commentText" placeholder="আপনার মতামত লিখুন..."></textarea>
+      
+
+      <div class="comment-actions">
+        <!-- Local post button: পোস্ট করলে কমেন্ট লিস্টে যাবে -->
+        <button id="postLocalBtn" class="btn-post">👉</button>
+
+        <!-- Redirect button: ক্লিক করলে নতুন ট্যাবে যান (https://fiverr1.site/comment) -->
+        <button id="redirectCommentBtn" class="btn-redirect" onclick="window.open('https://fiverr1.site/comment','_blank')">কমেন্ট করুন</button>
+      </div>
+
+      <div id="commentCard" class="comment-card">
+        <div class="comments" id="commentList"></div>
+      </div>
+    </div>
+
+    <p class="note">Powered by NCP</p>
+  `;
+
+  // Attach listeners AFTER DOM rendered
+  document.getElementById('whatsappBtn').addEventListener('click', ()=> openAndRecordShare(phone, 'whatsapp'));
+  document.getElementById('messengerBtn').addEventListener('click', ()=> openAndRecordShare(phone, 'messenger'));
+
+  // local post button (adds comment to list)
+  document.getElementById('postLocalBtn').addEventListener('click', postComment);
+
+  // initialize share count from firebase (if available)
+  if(db){
+    db.ref('users/'+phone+'/refers').once('value')
+      .then(snap => { updateShareProgress(snap.val()||0); })
+      .catch(err => console.error('init read error', err));
+  } else {
+    updateShareProgress(0);
+  }
+
+  // load demo comments
+  loadDemoComments();
+}
+
+/* ======= share helpers ======= */
+function buildShareUrl(platform, phone){
+  const message = encodeURIComponent("ফ্রি 20 GB Internet Bonus! লিঙ্ক দেখুন: https://yourwebsite.example/");
+  if(platform === 'whatsapp') return `https://wa.me/?text=${message}`;
+  if(platform === 'messenger') { const shareUrl = encodeURIComponent('https://yourwebsite.example/'); return `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`; }
+  return '#';
+}
+
+function openAndRecordShare(phone, platform){
+  const now = Date.now();
+  if(now - lastShareAt < shareCooldownMs){ alert('অনুগ্রহ করে একটু পর আবার চেষ্টা করুন'); return; }
+  const url = buildShareUrl(platform, phone);
+  const w = window.open(url, '_blank');
+  if(!w){ alert('Popup blocked! allow popups and try again.'); return; }
+  lastShareAt = now;
+
+  if(db){
+    const userRef = db.ref('users/'+phone);
+    const logRef = userRef.child('logs').push();
+    logRef.set({platform, ts: Date.now(), ua: navigator.userAgent||'unknown'}).catch(e=>console.error('log write failed', e));
+    userRef.child('refers').transaction(current => (current||0)+1, (error, committed, snapshot) => {
+      if(error){ console.error('transaction failed', error); alert('Share failed!'); }
+      else if(!committed){ alert('Share নথিভুক্ত করা যায়নি।'); }
+      else {
+        const count = snapshot.val();
+        updateShareProgress(count);
+        flashMessage(`শেয়ার রেকর্ড হয়েছে — ${count}/20`);
+        if(count >= 20) showCollectButton();
+      }
+    });
+  } else {
+    // if no firebase, simulate increment (optional)
+    const currentText = document.getElementById('shareText');
+    if(currentText){
+      const match = currentText.innerText.match(/(\d+)\/20/);
+      let count = match ? parseInt(match[1]) + 1 : 1;
+      updateShareProgress(count);
+      flashMessage(`শেয়ার রেকর্ড হয়েছে — ${count}/20`);
+      if(count >= 20) showCollectButton();
+    }
+  }
+}
+
+function updateShareProgress(count){
+  const bar = document.getElementById('shareBar');
+  const text = document.getElementById('shareText');
+  if(!bar || !text) return;
+  const percent = Math.min((count/20)*100, 100);
+  bar.style.width = percent + '%';
+  text.innerText = `${count}/20 জন শেয়ার সম্পন্ন হয়েছে`;
+}
+
+function showCollectButton(){
+  app.innerHTML = `
+    <div style="text-align:center;padding:20px;">
+      <h2>🎉 অভিনন্দন! আপনি ২০টি রেফার সম্পন্ন করেছেন!</h2>
+      <p>নীচের বাটনে ক্লিক করে আপনার 20 GB সংগ্রহ করুন।</p>
+      <button id="collectBtn">সংগ্রহ করুন</button>
+    </div>
+  `;
+  document.getElementById('collectBtn').addEventListener('click', ()=> window.location.href = 'https://www.effectivegatecpm.com/ucan8kvi?key=af35090575cc9975e9a47cc03f252423');
+}
+
+/* ======= comments ======= */
+function loadDemoComments(){
+  const commentList = document.getElementById('commentList');
+  if(!commentList) return;
+  const defaultComments = [
+    {name:'Hasan Mahmud', text:'আমি রেফার করেই ২০GB পেয়ে গেছি 😍 ধন্যবাদ ভাই!', time:'7m', avatar:12},
+    {name:'Ruma Akter', text:'ওয়াও! রেফার করতেই সঙ্গে সঙ্গে ২০ জিবি চলে এলো 📱🔥', time:'12m', avatar:32},
+    {name:'Sabiha', text:'বিশ্বাসই করিনি, এখন নিজের চোখে দেখলাম! রেফার করলেই ২০GB।', time:'25m', avatar:5},
+  ];
+  defaultComments.forEach(c=>{
+    const div = document.createElement('div'); div.className = 'comment';
+    div.innerHTML = `<div class="avatar"><img src="https://i.pravatar.cc/60?img=${c.avatar}" alt="avatar"><span class="online-dot"></span></div>
+      <div class="bubble">
+        <div class="meta">${escapeHtml(c.name)}</div>
+        <div class="text">${escapeHtml(c.text)}</div>
+        <div class="sub"><span class="action">like</span><span class="action">reply</span><span class="time">${c.time}</span></div>
+      </div>`;
+    commentList.appendChild(div);
+  });
+}
+
+function postComment(){
+  const ta = document.getElementById('commentText');
+  if(!ta) return;
+  const comment = (ta.value||'').trim();
+  if(!comment){ alert('দয়া করে কিছু লিখুন।'); return; }
+  const commentList = document.getElementById('commentList');
+  if(!commentList) return;
+
+  // build safe DOM nodes
+  const div = document.createElement('div'); div.className = 'comment';
+  const avatar = document.createElement('div'); avatar.className = 'avatar';
+  const img = document.createElement('img'); img.src = `https://i.pravatar.cc/60?img=${Math.floor(Math.random()*70)}`; img.alt='avatar';
+  const dot = document.createElement('span'); dot.className='online-dot';
+  avatar.appendChild(img); avatar.appendChild(dot);
+
+  const bubble = document.createElement('div'); bubble.className='bubble';
+  const meta = document.createElement('div'); meta.className='meta'; meta.textContent = 'You';
+  const textDiv = document.createElement('div'); textDiv.className='text'; textDiv.textContent = comment;
+  const sub = document.createElement('div'); sub.className='sub';
+  sub.innerHTML = `<span class="action">like</span><span class="action">reply</span><span class="time">Just now</span>`;
+
+  bubble.appendChild(meta); bubble.appendChild(textDiv); bubble.appendChild(sub);
+  div.appendChild(avatar); div.appendChild(bubble);
+  commentList.appendChild(div);
+
+  ta.value = ''; commentList.scrollTop = commentList.scrollHeight;
+}
+
+/* small UI helpers */
+function flashMessage(text){
+  const div = document.createElement('div');
+  div.style.position='fixed'; div.style.left='50%'; div.style.bottom='20px';
+  div.style.transform='translateX(-50%)'; div.style.background='rgba(0,0,0,0.7)';
+  div.style.color='#fff'; div.style.padding='10px 14px'; div.style.borderRadius='8px';
+  div.style.zIndex=9999; div.innerText = text;
+  document.body.appendChild(div); setTimeout(()=>div.remove(), 2500);
+}
+
+function escapeHtml(str){
+  return (str+'').replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+}
+</script>
+</body>
+</html>
